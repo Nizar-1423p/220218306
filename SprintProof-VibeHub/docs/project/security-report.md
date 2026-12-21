@@ -1,0 +1,7 @@
+# Security report (21 Dec 2026)
+
+**Controls implemented and covered by tests**: bcrypt hashing; JWT in HttpOnly SameSite=strict cookie; server-side role checks on every write; project-membership checks (IDOR tests); login throttling; input validation (Pydantic); parameterised queries via SQLAlchemy; security headers; CORS allow-list; no secrets in source (`.env` ignored, `.env.example` has placeholders only); container runs as non-root.
+
+**Scans run**: `pip-audit -r requirements.txt` → no known vulnerabilities; `npm audit --audit-level=high` → 0 vulnerabilities; `bandit -r backend/app -ll` → no issues; `detect-secrets` → 11 findings, all triaged as false positives (test passwords, local-only DB placeholders, the CI-only database password) and recorded in `.secrets.baseline`; CycloneDX SBOM generated with 27 components; `scripts/check_dockerfiles.py` → pinned images and non-root user.
+
+**Known limits**: GitHub Actions are pinned to major versions, not commit SHAs; the default `SECRET_KEY` in `config.py` is a placeholder and must be overridden (compose refuses to start without one); login throttle is in-memory (resets on restart, per process); no CSRF token (relies on SameSite=strict plus JSON-only API); no HTTPS in the compose file (put it behind a TLS proxy and set `COOKIE_SECURE=true`); the demo seed password is for local use only; the test suite default DB password `devpass` is a local-only placeholder. No penetration test was performed.

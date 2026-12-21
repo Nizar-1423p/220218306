@@ -1,0 +1,88 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sprintproof
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: sprintproof_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sprintproof" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://sprintproof:ci-only-password@localhost:5432/sprintproof_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt pip-audit
+      - run: ruff check .
+      # Quality gate: all tests pass and at least 80% of lines are covered.
+      - run: pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+      - run: pip-audit -r requirements.txt
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install bandit detect-secrets pip-audit kubernetes-validate
+      # SAST: is our code risky?
+      - run: bandit -r backend/app -ll
+      # Secrets: did a key land in Git? Findings were triaged into .secrets.baseline.
+      - run: git ls-files -z -- . ':!:frontend/package-lock.json' | xargs -0 detect-secrets-hook --baseline .secrets.baseline
+      # Container rules: no latest tag, non-root user.
+      - run: python3 scripts/check_dockerfiles.py
+      # Kubernetes manifests: are they valid for a current cluster version?
+      - run: kubernetes-validate -k 1.32 k8s/*.yaml
+      # SBOM (CycloneDX) of the backend libraries.
+      - run: pip-audit -r backend/requirements.txt -f cyclonedx-json -o sbom.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.json
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend, security]
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose build

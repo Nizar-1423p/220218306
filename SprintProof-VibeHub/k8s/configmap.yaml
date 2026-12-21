@@ -1,0 +1,11 @@
+# Non-secret settings. Secrets live in secret.example.yaml (a template; never commit real values).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sprintproof-config
+data:
+  POSTGRES_DB: sprintproof
+  POSTGRES_USER: sprintproof
+  COOKIE_SECURE: "true"
+  CORS_ORIGINS: "https://sprintproof.example.com"
+  SEED_DEMO: "false"

@@ -1,0 +1,57 @@
+# One image (React + FastAPI), built from the root Dockerfile. Same layout VibeHub runs.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: sprintproof}
+  template:
+    metadata:
+      labels: {app: sprintproof}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: app
+          image: sprintproof:1.0.0  # build from the root Dockerfile and push to your registry; never :latest
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: PORT, value: "8000"}
+          envFrom:
+            - configMapRef: {name: sprintproof-config}
+            - secretRef: {name: sprintproof-secrets}
+          startupProbe:  # migrations run on start, so allow time
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 3
+            failureThreshold: 30
+          readinessProbe:  # may it get traffic? (also checks the database)
+            httpGet: {path: /readyz, port: 8000}
+            periodSeconds: 5
+          livenessProbe:  # should it be restarted?
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+spec:
+  selector: {app: sprintproof}
+  ports: [{port: 80, targetPort: 8000}]

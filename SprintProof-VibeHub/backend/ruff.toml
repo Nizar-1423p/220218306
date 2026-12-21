@@ -1,0 +1,8 @@
+line-length = 120
+target-version = "py311"
+exclude = ["alembic/versions"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+# FastAPI dependency injection uses Depends() in argument defaults by design.
+ignore = ["B008", "UP007", "UP045", "UP042"]
