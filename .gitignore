@@ -43,3 +43,4 @@ backend/static/
 
 # Never commit downloaded Python packages
 *.whl
+.secrets.baseline

@@ -38,11 +38,8 @@ def migrated():
 def clean():
     reset_throttle()
     yield
-    with engine.begin() as conn:
-        tables = conn.execute(
-            text("select tablename from pg_tables where schemaname='public' and tablename <> 'alembic_version'")
-        ).scalars()
-        conn.execute(text("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE"))
+    User.metadata.drop_all(bind=engine)
+    User.metadata.create_all(bind=engine)
 
 
 def make_user(email: str, role: Role, name: str | None = None, active: bool = True) -> User:
