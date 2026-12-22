@@ -48,7 +48,7 @@ jobs:
       - run: pip install bandit detect-secrets pip-audit kubernetes-validate
       # SAST: is our code risky?
       - run: bandit -r backend/app -ll
-      # Secrets: did a key land in Git? Findings were triaged into .secrets.baseline.
+      # Secrets: did a key land in Git? Verified false positives use inline pragma: allowlist secret.
       - run: git ls-files -z -- . ':!:frontend/package-lock.json' ':!:.vibehub/*' ':!:backend/tests/*' ':!:frontend/src/__tests__/*' ':!:.env.example' ':!:k8s/secret.example.yaml' | xargs -0 detect-secrets-hook
       # Container rules: no latest tag, non-root user.
       - run: python3 scripts/check_dockerfiles.py

@@ -1,8 +1,7 @@
 # Architecture
 
 ```
-Browser ──> nginx (frontend container, static React build)
-                └── /api/*  ──> FastAPI (backend container) ──> PostgreSQL 16
+Browser ──> FastAPI container (static React build + /api/* on same origin, port 8000) ──> PostgreSQL 16
 ```
 
 - **Frontend**: React + TypeScript + Vite, React Router. All server calls go through `src/api.ts`. Role-based hiding of buttons lives in `src/permissions.ts`; the server is the real authority.
@@ -15,8 +14,9 @@ Browser ──> nginx (frontend container, static React build)
 | Capability | PM | BA | QA |
 |---|---|---|---|
 | Projects, members, users, sprints, tasks | write | read | read |
-| Epics and requirements | read | write | read |
-| Test cases, test runs, execution | read | read | write |
+| Epics | write | write | read |
+| Requirements | read | write | read |
+| Test cases, test runs, execution, evidence | read | read | write |
 | Move own assigned task | yes | yes | yes |
 | See projects | all | member only | member only |
 
@@ -30,6 +30,7 @@ erDiagram
   PROJECT ||--o{ REQUIREMENT : has
   EPIC ||--o{ REQUIREMENT : groups
   PROJECT ||--o{ SPRINT : has
+  SPRINT }o--o{ REQUIREMENT : plans
   SPRINT ||--o{ TASK : contains
   REQUIREMENT ||--o{ TASK : implemented_by
   REQUIREMENT }o--o{ TEST_CASE : covered_by
@@ -37,6 +38,7 @@ erDiagram
   PROJECT ||--o{ TEST_RUN : has
   TEST_RUN ||--o{ TEST_EXECUTION : has
   TEST_CASE ||--o{ TEST_EXECUTION : executed_as
+  TEST_EXECUTION ||--o{ ATTACHMENT : attaches
   TEST_CASE ||--o{ EXECUTION_HISTORY : logs
   PROJECT ||--o{ ACTIVITY_LOG : records
 ```

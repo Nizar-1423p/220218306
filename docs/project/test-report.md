@@ -31,3 +31,8 @@ Run locally after adding step results, requirements in sprints, epic priority an
 - End to end (Chrome, real API and database): 17 of 17 passed, including attaching and removing an evidence file.
 - Kubernetes: `kubernetes-validate` passes all manifests for 1.30 and 1.32. This checks the schema only; nothing was applied to a cluster.
 - Not tested here: Docker images, the GitHub Actions run, an AI feature (not built).
+
+## Update 22 Dec 2026 (GitHub Actions CI and VibeHub deployment)
+- GitHub Actions CI (`main`): all 4 jobs (`backend`, `frontend`, `security`, `docker`) passed (`15/15` Vitest tests, backend pytest + coverage gate, `bandit`, `detect-secrets`, `pip-audit`, `npm audit`, `kubernetes-validate`, and Docker Compose build).
+- VibeHub pipeline: passed `secret-scan` (0), `sast` (0), `sca` (0), and `image-scan` (0 fixable findings) and deployed live at `https://ceng413-220218306.okan-uni.atptech.services`.
+- Live smoke verification: `/healthz` returns `ok`, HTTPS login works, project creation persists across reloads in PostgreSQL, and project-level visibility isolation between PM and BA was verified.

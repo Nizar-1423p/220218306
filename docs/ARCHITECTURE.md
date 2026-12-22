@@ -12,7 +12,10 @@ One container serves the React app and the FastAPI API on the same origin. Data 
 
 ## VibeHub snapshot
 
-Not verified yet. Fill from `GET /api/v1/agent/context` after the service exists in VibeHub (slug, port, linked components). Do not guess these values.
+- Project: `CENG413 - 220218306`
+- Service: `app-2220218306-web` (branch `main`, port `8000`, probes `GET /healthz` and `GET /readyz`)
+- Public URL: `https://ceng413-220218306.okan-uni.atptech.services`
+- Linked components: `postgres` (PostgreSQL 16.6, injects `DATABASE_URL` via `postgres-credentials`)
 
 ## Env keys (names only — never values)
 

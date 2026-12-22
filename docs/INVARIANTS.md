@@ -46,4 +46,4 @@ probes, lost data, or duplicate side effects after a deploy.
 
 ## Non-goals (for now)
 
-- Evidence attachments, AI features, platform SSO
+- AI features, platform SSO
