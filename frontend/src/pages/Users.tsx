@@ -20,7 +20,7 @@ export default function Users() {
     const errs: Record<string, string> = {};
     if (!form.name.trim()) errs.name = "Name is required";
     if (!/^\S+@\S+\.\S+$/.test(form.email)) errs.email = "Enter a valid email address";
-    if (form.password.length < 8) errs.password = "Use at least 8 characters";
+    if (form.password.length < 8) errs.password = "Use at least 8 characters"; // pragma: allowlist secret
     setErrors(errs);
     if (Object.keys(errs).length) return;
     if (await run(() => post("/users", form), "User created")) {

@@ -15,14 +15,14 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: sprintproof
-          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_PASSWORD: ci-only-password  # pragma: allowlist secret
           POSTGRES_DB: sprintproof_test
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U sprintproof" --health-interval 5s
           --health-timeout 3s --health-retries 10
     env:
-      TEST_DATABASE_URL: postgresql+psycopg://sprintproof:ci-only-password@localhost:5432/sprintproof_test
+      TEST_DATABASE_URL: postgresql+psycopg://sprintproof:ci-only-password@localhost:5432/sprintproof_test  # pragma: allowlist secret
     defaults:
       run:
         working-directory: backend

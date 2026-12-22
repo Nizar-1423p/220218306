@@ -1,13 +1,15 @@
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-DEFAULT_SECRET = "dev-only-change-me-dev-only-change-me"
+DEFAULT_SECRET = "dev-only-change-me-dev-only-change-me"  # pragma: allowlist secret
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "postgresql+psycopg://sprintproof:change-me@localhost:5432/sprintproof"
+    database_url: str = (
+        "postgresql+psycopg://sprintproof:change-me@localhost:5432/sprintproof"  # pragma: allowlist secret
+    )
     secret_key: str = DEFAULT_SECRET
     access_token_minutes: int = 120
     cookie_secure: bool = False

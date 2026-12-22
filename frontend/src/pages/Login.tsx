@@ -18,7 +18,7 @@ export default function Login() {
     e.preventDefault();
     const next: typeof errors = {};
     if (!/^\S+@\S+\.\S+$/.test(email)) next.email = "Enter a valid email address";
-    if (!password) next.password = "Enter your password";
+    if (!password) next.password = "Enter your password"; // pragma: allowlist secret
     setErrors(next);
     if (next.email || next.password) return;
     setBusy(true);
